@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body style={{ overflow: 'hidden', height: '100dvh' }}>
+      <body style={{ height: '100dvh' }}>
         {children}
       </body>
     </html>

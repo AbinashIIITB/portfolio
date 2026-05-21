@@ -67,12 +67,13 @@ interface InfoItemProps {
 function InfoItem({ title, subtitle, duration, description }: InfoItemProps) {
   return (
     <div style={{ padding: '8px 0', borderBottom: '0.5px solid rgba(0,0,0,0.05)' }}>
-      <div className="flex items-baseline justify-between">
-        <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-1">
+        <div className="min-w-0">
           <span style={{ fontSize: '13px', color: 'rgba(0,0,0,0.85)', fontWeight: 600 }}>{title}</span>
-          <span style={{ fontSize: '12px', color: 'rgba(0,0,0,0.5)', marginLeft: '6px' }}>• {subtitle}</span>
+          <span className="hidden sm:inline" style={{ fontSize: '12px', color: 'rgba(0,0,0,0.5)', marginLeft: '6px' }}>• {subtitle}</span>
+          <span className="block sm:hidden" style={{ fontSize: '11px', color: 'rgba(0,0,0,0.5)' }}>{subtitle}</span>
         </div>
-        <span style={{ fontSize: '11px', color: 'rgba(0,0,0,0.4)', fontFamily: 'monospace' }}>
+        <span className="flex-shrink-0" style={{ fontSize: '11px', color: 'rgba(0,0,0,0.4)', fontFamily: 'monospace' }}>
           {duration}
         </span>
       </div>

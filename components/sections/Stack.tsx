@@ -149,13 +149,13 @@ export default function Stack() {
 
   return (
     <div id="stack">
-      {/* Filter tabs — light mode */}
-      <div className="mb-6 flex flex-wrap gap-1.5">
+      {/* Filter tabs — light mode, scrollable on mobile */}
+      <div className="mb-6 flex gap-1.5 overflow-x-auto pb-1 scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
         {TABS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActive(tab.id)}
-            className="relative cursor-pointer border-none bg-transparent px-3 py-1.5 transition-colors duration-150"
+            className="relative cursor-pointer border-none bg-transparent px-3 py-1.5 transition-colors duration-150 flex-shrink-0 whitespace-nowrap"
             style={{
               fontSize: '12px',
               fontFamily: '-apple-system, BlinkMacSystemFont, system-ui, sans-serif',

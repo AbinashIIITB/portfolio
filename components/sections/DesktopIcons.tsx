@@ -15,6 +15,20 @@ import { stack, projects, writings, otherWorks } from '@/data/index';
 
 type Section = 'projects' | 'writing' | 'works' | 'about' | 'stack' | 'contact' | 'music' | 'photos' | 'messages' | 'maps' | 'finder' | null;
 
+/* ─── useIsMobile hook ───────────────────────────────────── */
+
+function useIsMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 639px)');
+    setMobile(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setMobile(e.matches);
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, []);
+  return mobile;
+}
+
 /* ─── Placeholder card — light mode ──────────────────────── */
 
 function PlaceholderCard({
@@ -323,6 +337,7 @@ function MusicContent() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(30); 
   const [volume, setVolume] = useState(75);
+  const isMobile = useIsMobile();
 
   const track = TRACKS[activeTrackIndex];
 
@@ -358,11 +373,11 @@ function MusicContent() {
 
   return (
     <div className="flex h-full flex-col font-sans select-none bg-white p-4" style={{ color: '#1d1d1f' }}>
-      <div className="flex flex-1 gap-6 p-2 items-center">
+      <div className={`flex flex-1 ${isMobile ? 'flex-col' : ''} gap-6 p-2 items-center`}>
         {/* Album Artwork Column */}
-        <div className="flex flex-col items-center justify-center w-48 gap-4">
+        <div className={`flex flex-col items-center justify-center gap-4 ${isMobile ? 'w-full' : 'w-48'}`}>
           <motion.div
-            className="w-36 h-36 rounded-2xl flex items-center justify-center relative overflow-hidden"
+            className={`${isMobile ? 'w-28 h-28' : 'w-36 h-36'} rounded-2xl flex items-center justify-center relative overflow-hidden`}
             style={{
               background: track.cover,
               boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
@@ -634,6 +649,7 @@ function MessagesContent() {
     },
   ]);
   const [isTyping, setIsTyping] = useState(false);
+  const isMobile = useIsMobile();
 
   const handleAskQuestion = (question: string) => {
     if (isTyping) return;
@@ -650,30 +666,32 @@ function MessagesContent() {
 
   return (
     <div className="h-full flex font-sans select-none bg-white" style={{ height: '440px' }}>
-      {/* Messages Left Sidebar */}
-      <div className="w-48 border-r border-black/10 flex flex-col bg-[#F6F6F6] pr-1">
-        <div className="p-3">
-          <input
-            type="text"
-            placeholder="Search"
-            readOnly
-            className="w-full bg-[#EDEDED] text-[11px] border-none rounded-md px-2 py-1.5 focus:outline-none"
-          />
-        </div>
+      {/* Messages Left Sidebar — hide on mobile */}
+      {!isMobile && (
+        <div className="w-48 border-r border-black/10 flex flex-col bg-[#F6F6F6] pr-1">
+          <div className="p-3">
+            <input
+              type="text"
+              placeholder="Search"
+              readOnly
+              className="w-full bg-[#EDEDED] text-[11px] border-none rounded-md px-2 py-1.5 focus:outline-none"
+            />
+          </div>
 
-        <div className="flex items-center gap-3 p-3 bg-white border-y border-black/5 cursor-default relative">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold flex items-center justify-center text-xs shadow-inner relative flex-shrink-0">
-            AM
-            <div className="absolute right-0 bottom-0 w-2 h-2 bg-green-500 rounded-full border border-white" />
-          </div>
-          <div className="flex flex-col flex-1 min-w-0 text-left">
-            <span style={{ fontSize: '12px', fontWeight: 600, color: '#1d1d1f' }}>Abinash Mohanty</span>
-            <span style={{ fontSize: '10px', color: '#86868b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {messages[messages.length - 1]?.text || 'Active conversation'}
-            </span>
+          <div className="flex items-center gap-3 p-3 bg-white border-y border-black/5 cursor-default relative">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold flex items-center justify-center text-xs shadow-inner relative flex-shrink-0">
+              AM
+              <div className="absolute right-0 bottom-0 w-2 h-2 bg-green-500 rounded-full border border-white" />
+            </div>
+            <div className="flex flex-col flex-1 min-w-0 text-left">
+              <span style={{ fontSize: '12px', fontWeight: 600, color: '#1d1d1f' }}>Abinash Mohanty</span>
+              <span style={{ fontSize: '10px', color: '#86868b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {messages[messages.length - 1]?.text || 'Active conversation'}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Messages Chat Area */}
       <div className="flex-1 flex flex-col bg-white p-4 justify-between">
@@ -774,6 +792,7 @@ function MessagesContent() {
 
 function MapsContent() {
   const [zoomLevel, setZoomLevel] = useState(2); 
+  const isMobile = useIsMobile();
 
   const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 0.5, 4));
   const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.5, 1));
@@ -855,18 +874,19 @@ function MapsContent() {
           </svg>
         </div>
 
-        {/* Floating Details Card */}
-        <div
-          className="absolute left-4 top-4 bottom-4 w-52 z-20 rounded-2xl flex flex-col p-3 shadow-xl overflow-y-auto text-left"
-          style={{
-            background: 'rgba(255,255,255,0.85)',
-            backdropFilter: 'blur(20px) saturate(180%)',
-            WebkitBackdropFilter: 'blur(20px) saturate(180%)',
-            border: '0.5px solid rgba(255,255,255,0.6)',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
-            color: '#1d1d1f',
-          }}
-        >
+        {/* Floating Details Card — hide on mobile */}
+        {!isMobile && (
+          <div
+            className="absolute left-4 top-4 bottom-4 w-52 z-20 rounded-2xl flex flex-col p-3 shadow-xl overflow-y-auto text-left"
+            style={{
+              background: 'rgba(255,255,255,0.85)',
+              backdropFilter: 'blur(20px) saturate(180%)',
+              WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+              border: '0.5px solid rgba(255,255,255,0.6)',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
+              color: '#1d1d1f',
+            }}
+          >
           <div className="flex flex-col gap-3">
             <div>
               <h3 style={{ fontSize: '12px', fontWeight: 700, margin: '0 0 2px' }}>Bhubaneswar, India</h3>
@@ -908,6 +928,7 @@ function MapsContent() {
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );
@@ -935,6 +956,7 @@ const iconVariants = {
 /* ─── FinderContent ──────────────────────────────────────── */
 
 function FinderContent({ onOpenFolder }: { onOpenFolder: (section: Section) => void }) {
+  const isMobile = useIsMobile();
   const foldersList = [
     { section: 'about', label: 'About', variant: 'green', sublabel: 'README.md' },
     { section: 'projects', label: 'Projects', variant: 'blue', sublabel: `${projects.length} items` },
@@ -946,8 +968,9 @@ function FinderContent({ onOpenFolder }: { onOpenFolder: (section: Section) => v
 
   return (
     <div className="flex h-full w-full bg-white select-none overflow-hidden" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}>
-      {/* Finder Sidebar */}
-      <div className="w-[170px] h-full bg-[#F3F3F3]/90 border-r border-[#D9D9D9] p-3 flex flex-col gap-4 text-[12px] text-[#4A4A4A] flex-shrink-0">
+      {/* Finder Sidebar — hide on mobile */}
+      {!isMobile && (
+        <div className="w-[170px] h-full bg-[#F3F3F3]/90 border-r border-[#D9D9D9] p-3 flex flex-col gap-4 text-[12px] text-[#4A4A4A] flex-shrink-0">
         <div>
           <div className="text-[10px] font-bold text-[#8A8A8F] tracking-wider px-2 mb-1.5 uppercase">Favorites</div>
           <div className="flex flex-col gap-0.5">
@@ -983,7 +1006,8 @@ function FinderContent({ onOpenFolder }: { onOpenFolder: (section: Section) => v
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {/* Finder Main Content */}
       <div className="flex-1 h-full bg-white flex flex-col">
@@ -1046,6 +1070,7 @@ function FinderContent({ onOpenFolder }: { onOpenFolder: (section: Section) => v
 
 export default function DesktopIcons() {
   const [openSection, setOpenSection] = useState<Section>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const handleOpen = (e: Event) => {
@@ -1062,77 +1087,114 @@ export default function DesktopIcons() {
     <>
       <div
         id="desktop"
-        className="relative h-full w-full"
-        style={{ padding: '16px' }}
+        className="relative w-full"
+        style={{
+          padding: isMobile ? '12px' : '16px',
+          minHeight: isMobile ? 'auto' : '100%',
+          height: isMobile ? 'auto' : '100%',
+        }}
       >
-        {/* Widgets — top left (matching macOS screenshot) */}
+        {/* Widgets — top left on desktop, stacked on mobile */}
         <div
-          className="absolute flex gap-3"
-          style={{
+          className={isMobile
+            ? 'flex gap-3 mb-4'
+            : 'absolute flex gap-3'
+          }
+          style={!isMobile ? {
             top: '12px',
             left: '16px',
             zIndex: 5,
-          }}
+          } : undefined}
         >
           <CalendarWidget />
           <WeatherWidget />
         </div>
 
-        {/* Desktop folders — positioned on right side like real macOS */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="absolute flex flex-col items-center gap-4"
-          style={{
-            top: '12px',
-            right: '24px',
-            zIndex: 5,
-          }}
-        >
-          {FOLDERS.slice(0, 4).map((f) => (
-            <motion.div key={f.section} variants={iconVariants}>
-              <FinderFolder
-                label={f.label}
-                sublabel={f.sublabel}
-                variant={f.variant}
-                isOpen={openSection === f.section}
-                onClick={() => {
-                  setOpenSection(f.section);
-                  window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
-                }}
-              />
+        {/* Desktop folders */}
+        {isMobile ? (
+          /* Mobile: responsive grid of folder cards */
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="grid grid-cols-3 gap-3 mt-2"
+            style={{ justifyItems: 'center' }}
+          >
+            {FOLDERS.map((f) => (
+              <motion.div key={f.section} variants={iconVariants}>
+                <FinderFolder
+                  label={f.label}
+                  sublabel={f.sublabel}
+                  variant={f.variant}
+                  size={52}
+                  isOpen={openSection === f.section}
+                  onClick={() => {
+                    setOpenSection(f.section);
+                    window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
+                  }}
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+        ) : (
+          /* Desktop: absolute positioned columns */
+          <>
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="absolute flex flex-col items-center gap-4"
+              style={{
+                top: '12px',
+                right: '24px',
+                zIndex: 5,
+              }}
+            >
+              {FOLDERS.slice(0, 4).map((f) => (
+                <motion.div key={f.section} variants={iconVariants}>
+                  <FinderFolder
+                    label={f.label}
+                    sublabel={f.sublabel}
+                    variant={f.variant}
+                    isOpen={openSection === f.section}
+                    onClick={() => {
+                      setOpenSection(f.section);
+                      window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
+                    }}
+                  />
+                </motion.div>
+              ))}
             </motion.div>
-          ))}
-        </motion.div>
 
-        {/* Second column of folders */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="absolute flex flex-col items-center gap-4"
-          style={{
-            top: '12px',
-            right: '130px',
-            zIndex: 5,
-          }}
-        >
-          {FOLDERS.slice(4).map((f) => (
-            <motion.div key={f.section} variants={iconVariants}>
-              <FinderFolder
-                label={f.label}
-                sublabel={f.sublabel}
-                variant={f.variant}
-                isOpen={openSection === f.section}
-                onClick={() => {
-                  setOpenSection(f.section);
-                  window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
-                }}
-              />
+            {/* Second column of folders */}
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="absolute flex flex-col items-center gap-4"
+              style={{
+                top: '12px',
+                right: '130px',
+                zIndex: 5,
+              }}
+            >
+              {FOLDERS.slice(4).map((f) => (
+                <motion.div key={f.section} variants={iconVariants}>
+                  <FinderFolder
+                    label={f.label}
+                    sublabel={f.sublabel}
+                    variant={f.variant}
+                    isOpen={openSection === f.section}
+                    onClick={() => {
+                      setOpenSection(f.section);
+                      window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
+                    }}
+                  />
+                </motion.div>
+              ))}
             </motion.div>
-          ))}
-        </motion.div>
+          </>
+        )}
       </div>
 
       {/* Windows (one per section, conditionally visible) */}

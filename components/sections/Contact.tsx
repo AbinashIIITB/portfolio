@@ -75,10 +75,12 @@ function ContactRow({ link }: { link: ContactLink }) {
       target="_blank"
       rel="noopener noreferrer"
       whileHover="hovered"
-      className="group relative flex cursor-pointer items-center justify-between py-3 no-underline"
+      className="group relative flex cursor-pointer items-center justify-between no-underline"
       style={{
         borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
         transition: 'background 150ms ease',
+        minHeight: '44px',
+        padding: '8px 0',
       }}
     >
       {/* Hover accent bar */}
@@ -111,9 +113,10 @@ function ContactRow({ link }: { link: ContactLink }) {
         <span style={{ fontSize: '14px', color: 'rgba(0, 0, 0, 0.8)', fontWeight: 500 }}>{link.label}</span>
       </div>
 
-      {/* Right: display url + chevron */}
+      {/* Right: display url + chevron — hide URL text on very small screens */}
       <div className="relative z-10 flex items-center gap-2 pr-2">
         <span
+          className="hidden sm:inline"
           style={{
             fontSize: '12px',
             color: 'rgba(0, 0, 0, 0.4)',

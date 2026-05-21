@@ -1,7 +1,21 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+
+/* ── useIsMobile ────────────────────────────────────────── */
+
+function useIsMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 639px)');
+    setMobile(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setMobile(e.matches);
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, []);
+  return mobile;
+}
 
 /* ── Weather cloud + sun icon ────────────────────────────── */
 
@@ -28,13 +42,15 @@ function WeatherCloudSun() {
 /* ── WeatherWidget ───────────────────────────────────────── */
 
 export default function WeatherWidget() {
+  const isMobile = useIsMobile();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.45 }}
       style={{
-        width: '150px',
+        width: isMobile ? '130px' : '150px',
         borderRadius: '14px',
         background: 'linear-gradient(165deg, rgba(45,95,154,0.75) 0%, rgba(27,63,107,0.8) 40%, rgba(15,40,71,0.85) 100%)',
         backdropFilter: 'blur(40px) saturate(200%)',

@@ -3,6 +3,20 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+/* ─── useIsMobile ────────────────────────────────────────── */
+
+function useIsMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 639px)');
+    setMobile(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setMobile(e.matches);
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, []);
+  return mobile;
+}
+
 /* ─── Types ──────────────────────────────────────────────── */
 
 interface MacWindowProps {
@@ -101,6 +115,13 @@ export default function MacWindow({
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [zIndex, setZIndex] = useState(41);
+  const isMobile = useIsMobile();
+
+  // On mobile, compute full-screen dimensions
+  const mobileWidth = '100vw';
+  const mobileHeight = 'calc(100dvh - 22px)'; // leave room for mobile menu bar
+  const effectiveWidth = isMobile ? mobileWidth : width;
+  const effectiveHeight = isMobile ? mobileHeight : height;
 
   // Listen for external restore events (e.g. from the Dock)
   useEffect(() => {
@@ -205,10 +226,10 @@ export default function MacWindow({
                 opacity: isMinimized ? 0 : 1,
                 y: isMinimized ? 420 : 0, // Fly into the bottom dock
                 x: isMinimized ? 0 : 0,
-                width: isMaximized ? '100vw' : width,
-                height: isMaximized ? 'calc(100vh - 24px)' : height, // Leaves menu bar visible
-                top: isMaximized ? '24px' : 'auto',
-                position: isMaximized ? ('fixed' as const) : ('relative' as const),
+                width: (isMaximized || isMobile) ? '100vw' : effectiveWidth,
+                height: (isMaximized || isMobile) ? 'calc(100dvh - 22px)' : effectiveHeight,
+                top: (isMaximized || isMobile) ? (isMobile ? '22px' : '24px') : 'auto',
+                position: (isMaximized || isMobile) ? ('fixed' as const) : ('relative' as const),
               }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
               transition={{
@@ -219,11 +240,11 @@ export default function MacWindow({
               className="flex flex-col"
               style={{
                 pointerEvents: isMinimized ? 'none' : 'auto',
-                borderRadius: isMaximized ? '0' : '10px',
-                boxShadow: isMaximized
+                borderRadius: (isMaximized || isMobile) ? '0' : '10px',
+                boxShadow: (isMaximized || isMobile)
                   ? 'none'
                   : '0 22px 70px 4px rgba(0,0,0,0.25), 0 0 0 0.5px rgba(255,255,255,0.35), inset 0 0.5px 0 rgba(255,255,255,0.5)',
-                zIndex: isMaximized ? 49 : zIndex,
+                zIndex: (isMaximized || isMobile) ? 49 : zIndex,
                 overflow: 'hidden',
               }}
             >
@@ -231,13 +252,13 @@ export default function MacWindow({
               <div
                 className="group/tl relative flex flex-shrink-0 items-center"
                 style={{
-                  height: '38px',
-                  borderRadius: isMaximized ? '0' : '10px 10px 0 0',
+                  height: isMobile ? '32px' : '38px',
+                  borderRadius: (isMaximized || isMobile) ? '0' : '10px 10px 0 0',
                   background: 'linear-gradient(180deg, rgba(240,240,240,0.82) 0%, rgba(225,225,225,0.78) 100%)',
                   backdropFilter: 'blur(40px) saturate(180%)',
                   WebkitBackdropFilter: 'blur(40px) saturate(180%)',
                   borderBottom: '0.5px solid rgba(0, 0, 0, 0.1)',
-                  padding: '0 14px',
+                  padding: isMobile ? '0 10px' : '0 14px',
                 }}
               >
                 {/* Traffic lights */}
@@ -251,11 +272,11 @@ export default function MacWindow({
                 <span
                   className="pointer-events-none absolute inset-x-0 select-none text-center"
                   style={{
-                    fontSize: '13px',
+                    fontSize: isMobile ? '12px' : '13px',
                     fontWeight: 500,
                     fontFamily: '-apple-system, BlinkMacSystemFont, system-ui, sans-serif',
                     color: 'rgba(0, 0, 0, 0.7)',
-                    lineHeight: '38px',
+                    lineHeight: isMobile ? '32px' : '38px',
                   }}
                 >
                   {title}
@@ -269,8 +290,8 @@ export default function MacWindow({
                   background: 'rgba(255, 255, 255, 0.82)',
                   backdropFilter: 'blur(30px) saturate(160%)',
                   WebkitBackdropFilter: 'blur(30px) saturate(160%)',
-                  borderRadius: isMaximized ? '0' : '0 0 10px 10px',
-                  padding: padding ?? '24px',
+                  borderRadius: (isMaximized || isMobile) ? '0' : '0 0 10px 10px',
+                  padding: padding ?? (isMobile ? '16px' : '24px'),
                 }}
               >
                 {children}

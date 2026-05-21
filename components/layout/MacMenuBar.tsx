@@ -145,6 +145,15 @@ const WINDOW_NAMES: Record<string, string> = {
 export default function MacMenuBar() {
   const clock = useLiveClock();
   const [activeApp, setActiveApp] = useState('Abinash Mohanty');
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 639px)');
+    setIsMobile(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, []);
 
   useEffect(() => {
     const handleFocus = (e: Event) => {
@@ -166,6 +175,9 @@ export default function MacMenuBar() {
     };
   }, []);
 
+  // Abbreviate clock on mobile: hide seconds and date
+  const mobileClock = clock.replace(/:\d{2}\s/, ' ').replace(/^[A-Za-z]+\s\d+\s[A-Za-z]+\s/, '');
+
   return (
     <motion.header
       initial={{ y: -24, opacity: 0 }}
@@ -173,8 +185,8 @@ export default function MacMenuBar() {
       transition={{ duration: 0.4, ease: 'easeOut', delay: 0.1 }}
       className="relative z-50 flex w-full select-none items-center justify-between"
       style={{
-        height: '24px',
-        padding: '0 10px 0 8px',
+        height: isMobile ? '22px' : '24px',
+        padding: isMobile ? '0 6px' : '0 10px 0 8px',
         background: 'rgba(244, 244, 244, 0.55)',
         backdropFilter: 'blur(50px) saturate(220%)',
         WebkitBackdropFilter: 'blur(50px) saturate(220%)',
@@ -193,44 +205,54 @@ export default function MacMenuBar() {
         </span>
 
         <MenuItem label={activeApp} bold />
-        <MenuItem label="File" />
-        <MenuItem label="Edit" />
-        <MenuItem label="View" />
-        <MenuItem label="Go" />
-        <MenuItem label="Window" />
-        <MenuItem label="Help" />
+        {/* Hide menu text items on mobile */}
+        {!isMobile && (
+          <>
+            <MenuItem label="File" />
+            <MenuItem label="Edit" />
+            <MenuItem label="View" />
+            <MenuItem label="Go" />
+            <MenuItem label="Window" />
+            <MenuItem label="Help" />
+          </>
+        )}
       </div>
 
       {/* Right: status icons + clock */}
       <div className="flex items-center gap-1.5">
-        <span
-          style={{ color: 'rgba(0, 0, 0, 0.8)' }}
-          className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
-          title="Siri"
-        >
-          <SiriIcon />
-        </span>
-        <span
-          style={{ color: 'rgba(0, 0, 0, 0.8)' }}
-          className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
-          title="Theme Toggle"
-        >
-          <ThemeToggleIcon />
-        </span>
-        <span
-          style={{ color: 'rgba(0, 0, 0, 0.8)' }}
-          className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
-          title="Brightness Control"
-        >
-          <BrightnessIcon />
-        </span>
-        <span
-          style={{ color: 'rgba(0, 0, 0, 0.8)' }}
-          className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
-          title="Night Light"
-        >
-          <NightLightIcon />
-        </span>
+        {/* Show all status icons on desktop, only essential ones on mobile */}
+        {!isMobile && (
+          <>
+            <span
+              style={{ color: 'rgba(0, 0, 0, 0.8)' }}
+              className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
+              title="Siri"
+            >
+              <SiriIcon />
+            </span>
+            <span
+              style={{ color: 'rgba(0, 0, 0, 0.8)' }}
+              className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
+              title="Theme Toggle"
+            >
+              <ThemeToggleIcon />
+            </span>
+            <span
+              style={{ color: 'rgba(0, 0, 0, 0.8)' }}
+              className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
+              title="Brightness Control"
+            >
+              <BrightnessIcon />
+            </span>
+            <span
+              style={{ color: 'rgba(0, 0, 0, 0.8)' }}
+              className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
+              title="Night Light"
+            >
+              <NightLightIcon />
+            </span>
+          </>
+        )}
         <span
           style={{ color: 'rgba(0, 0, 0, 0.8)' }}
           className="flex items-center justify-center rounded p-1 transition-colors duration-100 hover:bg-black/8 cursor-pointer"
@@ -249,16 +271,17 @@ export default function MacMenuBar() {
         {/* Date & Time */}
         <span
           style={{
-            fontSize: '13px',
+            fontSize: isMobile ? '11px' : '13px',
             fontWeight: 500,
             color: 'rgba(0, 0, 0, 0.85)',
             letterSpacing: '-0.01em',
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {clock}
+          {isMobile ? mobileClock : clock}
         </span>
       </div>
     </motion.header>
   );
 }
+

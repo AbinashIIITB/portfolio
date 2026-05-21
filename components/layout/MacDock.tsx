@@ -293,7 +293,7 @@ function DockIconSlot({
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false);
 
-  const baseSize = isMobile ? 40 : 47;
+  const baseSize = isMobile ? 34 : 47;
 
   /* ── Magnification via distance from cursor ── */
   const distance = useTransform(mouseX, (mx: number) => {
@@ -533,15 +533,16 @@ export default function MacDock() {
         <div
           className="flex items-end"
           style={{
-            gap: isMobile ? '1.5px' : '2px',
-            padding: isMobile ? '2px 4px 1.5px' : '3px 5px 2px',
-            borderRadius: '14px',
+            gap: isMobile ? '1px' : '2px',
+            padding: isMobile ? '2px 3px 1.5px' : '3px 5px 2px',
+            borderRadius: isMobile ? '12px' : '14px',
             background: 'rgba(244, 244, 244, 0.45)',
             backdropFilter: 'blur(50px) saturate(220%)',
             WebkitBackdropFilter: 'blur(50px) saturate(220%)',
             border: '0.5px solid rgba(255, 255, 255, 0.55)',
             boxShadow:
               '0 10px 40px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.08), inset 0 0.5px 0 rgba(255, 255, 255, 0.6)',
+            maxWidth: isMobile ? 'calc(100vw - 16px)' : undefined,
           }}
         >
           {/* Main navigation items */}
@@ -556,20 +557,23 @@ export default function MacDock() {
             />
           ))}
 
-          <DockSeparator />
-
-          {/* Decorative items */}
-          {DECORATIVE_ITEMS.map((item) => (
-            <DockIconSlot
-              key={item.id}
-              item={item}
-              mouseX={mouseX}
-              isActive={false}
-              isMobile={isMobile}
-              onNavigate={handleNavigate}
-              isDecorative
-            />
-          ))}
+          {/* Hide decorative items on mobile to save space */}
+          {!isMobile && (
+            <>
+              <DockSeparator />
+              {DECORATIVE_ITEMS.map((item) => (
+                <DockIconSlot
+                  key={item.id}
+                  item={item}
+                  mouseX={mouseX}
+                  isActive={false}
+                  isMobile={isMobile}
+                  onNavigate={handleNavigate}
+                  isDecorative
+                />
+              ))}
+            </>
+          )}
 
           {/* Minimized windows section */}
           <AnimatePresence>

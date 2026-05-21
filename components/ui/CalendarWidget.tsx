@@ -3,10 +3,25 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
+/* ── useIsMobile ────────────────────────────────────────── */
+
+function useIsMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 639px)');
+    setMobile(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setMobile(e.matches);
+    mql.addEventListener('change', handler);
+    return () => mql.removeEventListener('change', handler);
+  }, []);
+  return mobile;
+}
+
 /* ── CalendarWidget ──────────────────────────────────────── */
 
 export default function CalendarWidget() {
   const [now, setNow] = useState<Date | null>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     setNow(new Date());
@@ -38,7 +53,7 @@ export default function CalendarWidget() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.3 }}
       style={{
-        width: '150px',
+        width: isMobile ? '130px' : '150px',
         borderRadius: '14px',
         background: 'rgba(255, 255, 255, 0.55)',
         backdropFilter: 'blur(40px) saturate(200%)',
