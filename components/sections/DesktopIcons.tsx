@@ -13,7 +13,8 @@ import { stack, projects, writings, otherWorks } from '@/data/index';
 
 /* ─── Types ──────────────────────────────────────────────── */
 
-type Section = 'projects' | 'writing' | 'works' | 'about' | 'stack' | 'contact' | 'music' | 'photos' | 'messages' | 'maps' | 'finder' | null;
+type Section = 'projects' | 'writing' | 'works' | 'about' | 'stack' | 'contact' | 'music' | 'photos' | 'messages' | 'maps' | 'finder' | 'trash' | null;
+type OpenSection = Exclude<Section, null>;
 
 /* ─── useIsMobile hook ───────────────────────────────────── */
 
@@ -665,7 +666,7 @@ function MessagesContent() {
   };
 
   return (
-    <div className="h-full flex font-sans select-none bg-white" style={{ height: '440px' }}>
+    <div className="h-full flex font-sans select-none bg-white" style={{ minHeight: '380px' }}>
       {/* Messages Left Sidebar — hide on mobile */}
       {!isMobile && (
         <div className="w-48 border-r border-black/10 flex flex-col bg-[#F6F6F6] pr-1">
@@ -798,7 +799,7 @@ function MapsContent() {
   const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.5, 1));
 
   return (
-    <div className="h-full flex font-sans select-none relative bg-[#E4E3E0]" style={{ height: '460px' }}>
+    <div className="h-full flex font-sans select-none relative bg-[#E4E3E0]" style={{ minHeight: '400px' }}>
       {/* Background Vector Map Canvas */}
       <div className="flex-1 overflow-hidden relative flex items-center justify-center rounded-lg">
         <motion.div
@@ -1066,21 +1067,89 @@ function FinderContent({ onOpenFolder }: { onOpenFolder: (section: Section) => v
   );
 }
 
+/* ─── Trash content ──────────────────────────────────────── */
+
+const TRASH_ITEMS = [
+  { name: 'old_portfolio_v1.zip', kind: 'ZIP Archive', size: '14.2 MB', emoji: '🗜️' },
+  { name: 'jquery_skills.txt', kind: 'Plain Text', size: '2 KB', emoji: '📄' },
+  { name: 'comic_sans_resume.pdf', kind: 'PDF Document', size: '891 KB', emoji: '📕' },
+  { name: 'todo_2019.md', kind: 'Markdown', size: '4 KB', emoji: '📝' },
+];
+
+function TrashContent() {
+  const [emptied, setEmptied] = useState(false);
+
+  return (
+    <div className="flex h-full flex-col bg-white font-sans select-none">
+      <div className="flex items-center justify-between border-b border-black/10 bg-[#F6F6F6] px-4 py-2">
+        <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(0,0,0,0.65)' }}>
+          {emptied ? '0 items' : `${TRASH_ITEMS.length} items`}
+        </span>
+        <button
+          onClick={() => setEmptied(true)}
+          disabled={emptied}
+          className="cursor-pointer rounded-md border-none bg-black/5 px-2.5 py-1 text-[11px] font-medium text-[#007AFF] transition-colors hover:bg-black/10 disabled:cursor-default disabled:opacity-40"
+        >
+          Empty Trash
+        </button>
+      </div>
+      <div className="flex-1 overflow-y-auto p-2">
+        {emptied ? (
+          <div className="flex h-full flex-col items-center justify-center gap-2 py-10">
+            <span style={{ fontSize: '40px' }}>✨</span>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: 'rgba(0,0,0,0.6)' }}>Trash is Empty</span>
+            <span style={{ fontSize: '11px', color: 'rgba(0,0,0,0.4)' }}>Old habits successfully deleted.</span>
+          </div>
+        ) : (
+          TRASH_ITEMS.map((item) => (
+            <div
+              key={item.name}
+              className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-black/[0.04]"
+            >
+              <span style={{ fontSize: '20px' }}>{item.emoji}</span>
+              <div className="flex min-w-0 flex-1 flex-col text-left">
+                <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgba(0,0,0,0.8)' }}>{item.name}</span>
+                <span style={{ fontSize: '10px', color: 'rgba(0,0,0,0.4)' }}>{item.kind}</span>
+              </div>
+              <span style={{ fontSize: '11px', color: 'rgba(0,0,0,0.4)' }}>{item.size}</span>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ─── DesktopIcons ───────────────────────────────────────── */
 
 export default function DesktopIcons() {
-  const [openSection, setOpenSection] = useState<Section>(null);
+  const [openSections, setOpenSections] = useState<OpenSection[]>([]);
   const isMobile = useIsMobile();
+
+  const openWindow = (section: OpenSection) => {
+    setOpenSections((prev) => (prev.includes(section) ? prev : [...prev, section]));
+    window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: section } }));
+  };
+
+  const closeWindow = (section: OpenSection) => {
+    setOpenSections((prev) => prev.filter((s) => s !== section));
+  };
 
   useEffect(() => {
     const handleOpen = (e: Event) => {
       const customEvent = e as CustomEvent;
       if (customEvent.detail && customEvent.detail.id) {
-        setOpenSection(customEvent.detail.id as Section);
+        const section = customEvent.detail.id as OpenSection;
+        setOpenSections((prev) => (prev.includes(section) ? prev : [...prev, section]));
       }
     };
+    const handleCloseAll = () => setOpenSections([]);
     window.addEventListener('open-window', handleOpen);
-    return () => window.removeEventListener('open-window', handleOpen);
+    window.addEventListener('close-all-windows', handleCloseAll);
+    return () => {
+      window.removeEventListener('open-window', handleOpen);
+      window.removeEventListener('close-all-windows', handleCloseAll);
+    };
   }, []);
 
   return (
@@ -1127,11 +1196,8 @@ export default function DesktopIcons() {
                   sublabel={f.sublabel}
                   variant={f.variant}
                   size={52}
-                  isOpen={openSection === f.section}
-                  onClick={() => {
-                    setOpenSection(f.section);
-                    window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
-                  }}
+                  isOpen={openSections.includes(f.section)}
+                  onClick={() => openWindow(f.section)}
                 />
               </motion.div>
             ))}
@@ -1156,11 +1222,8 @@ export default function DesktopIcons() {
                     label={f.label}
                     sublabel={f.sublabel}
                     variant={f.variant}
-                    isOpen={openSection === f.section}
-                    onClick={() => {
-                      setOpenSection(f.section);
-                      window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
-                    }}
+                    isOpen={openSections.includes(f.section)}
+                    onClick={() => openWindow(f.section)}
                   />
                 </motion.div>
               ))}
@@ -1184,11 +1247,8 @@ export default function DesktopIcons() {
                     label={f.label}
                     sublabel={f.sublabel}
                     variant={f.variant}
-                    isOpen={openSection === f.section}
-                    onClick={() => {
-                      setOpenSection(f.section);
-                      window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: f.section } }));
-                    }}
+                    isOpen={openSections.includes(f.section)}
+                    onClick={() => openWindow(f.section)}
                   />
                 </motion.div>
               ))}
@@ -1197,15 +1257,17 @@ export default function DesktopIcons() {
         )}
       </div>
 
-      {/* Windows (one per section, conditionally visible) */}
+      {/* Windows (one per section, all can be open simultaneously) */}
       {FOLDERS.map((f) => (
         <MacWindow
           key={f.section}
           title={f.windowTitle}
           id={f.section}
           variant={f.variant}
-          isOpen={openSection === f.section}
-          onClose={() => setOpenSection(null)}
+          isOpen={openSections.includes(f.section)}
+          onClose={() => closeWindow(f.section)}
+          width={780}
+          height={520}
         >
           {f.content}
         </MacWindow>
@@ -1216,29 +1278,24 @@ export default function DesktopIcons() {
         title="Finder"
         id="finder"
         variant="blue"
-        isOpen={openSection === 'finder'}
-        onClose={() => setOpenSection(null)}
-        width="660px"
-        height="440px"
+        isOpen={openSections.includes('finder')}
+        onClose={() => closeWindow('finder')}
+        width={680}
+        height={460}
         padding="0"
       >
-        <FinderContent
-          onOpenFolder={(sec) => {
-            setOpenSection(sec);
-            window.dispatchEvent(new CustomEvent('restore-window', { detail: { id: sec } }));
-          }}
-        />
+        <FinderContent onOpenFolder={(sec) => sec && openWindow(sec)} />
       </MacWindow>
 
-      {/* Decorative App Windows */}
+      {/* App Windows */}
       <MacWindow
         title="Music"
         id="music"
         variant="purple"
-        isOpen={openSection === 'music'}
-        onClose={() => setOpenSection(null)}
-        width="620px"
-        height="480px"
+        isOpen={openSections.includes('music')}
+        onClose={() => closeWindow('music')}
+        width={620}
+        height={500}
       >
         <MusicContent />
       </MacWindow>
@@ -1247,10 +1304,10 @@ export default function DesktopIcons() {
         title="Photos"
         id="photos"
         variant="blue"
-        isOpen={openSection === 'photos'}
-        onClose={() => setOpenSection(null)}
-        width="680px"
-        height="500px"
+        isOpen={openSections.includes('photos')}
+        onClose={() => closeWindow('photos')}
+        width={680}
+        height={500}
       >
         <PhotosContent />
       </MacWindow>
@@ -1259,10 +1316,10 @@ export default function DesktopIcons() {
         title="Messages"
         id="messages"
         variant="green"
-        isOpen={openSection === 'messages'}
-        onClose={() => setOpenSection(null)}
-        width="700px"
-        height="480px"
+        isOpen={openSections.includes('messages')}
+        onClose={() => closeWindow('messages')}
+        width={700}
+        height={490}
       >
         <MessagesContent />
       </MacWindow>
@@ -1271,12 +1328,25 @@ export default function DesktopIcons() {
         title="Maps"
         id="maps"
         variant="blue"
-        isOpen={openSection === 'maps'}
-        onClose={() => setOpenSection(null)}
-        width="720px"
-        height="500px"
+        isOpen={openSections.includes('maps')}
+        onClose={() => closeWindow('maps')}
+        width={720}
+        height={500}
       >
         <MapsContent />
+      </MacWindow>
+
+      <MacWindow
+        title="Trash"
+        id="trash"
+        variant="gray"
+        isOpen={openSections.includes('trash')}
+        onClose={() => closeWindow('trash')}
+        width={560}
+        height={420}
+        padding="0"
+      >
+        <TrashContent />
       </MacWindow>
     </>
   );

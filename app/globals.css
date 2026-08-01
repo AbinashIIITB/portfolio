@@ -53,6 +53,14 @@
     0%, 100% { opacity: 0.5; }
     50% { opacity: 0.7; }
   }
+
+  /* ── Standard Neo-Brutalist Colors ──────────────────── */
+  --color-brutal-blue: #80b3ff;
+  --color-brutal-pink: #ff99cc;
+  --color-brutal-yellow: #e6eb00;
+  --color-brutal-grey: #e2e2e2;
+  
+  --radius-brutal: 12px;
 }
 
 /* ── Base styles ──────────────────────────────────────── */
@@ -74,22 +82,14 @@
   }
 
   html, body {
-    height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
+    overflow-x: hidden;
     background-color: var(--macos-bg);
     color: var(--macos-text);
     cursor: default;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, 'Helvetica Neue', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Allow vertical scrolling on mobile for stacked card layout */
-  @media (max-width: 639px) {
-    html, body {
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
   }
 
   /* Interactive elements get pointer cursor */
@@ -138,4 +138,26 @@
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* ── Neo-Brutalist Utilities ─────────────────────────────── */
+@layer utilities {
+  .brutal-shadow { box-shadow: 4px 4px 0px 0px rgba(255,255,255,1); transition: all 0.2s; border: 2px solid #ffffff; }
+  .brutal-shadow:hover { box-shadow: 8px 8px 0px 0px rgba(255,255,255,1); transform: translate(-2px, -2px); }
+  .brutal-shadow:active { box-shadow: 0px 0px 0px 0px rgba(255,255,255,1); transform: translate(4px, 4px); }
+  
+  .brutal-shadow-black { box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); transition: all 0.2s; border: 2px solid #000000; }
+  .brutal-shadow-black:hover { box-shadow: 8px 8px 0px 0px rgba(0,0,0,1); transform: translate(-2px, -2px); }
+  .brutal-shadow-black:active { box-shadow: 0px 0px 0px 0px rgba(0,0,0,1); transform: translate(4px, 4px); }
+
+  .notebook-grid {
+      background-image: radial-gradient(var(--macos-muted) 1px, transparent 1px); /* updated to use a more subtle variable for dark mode if needed, but let's stick to the generated #e2e2e2 */
+      background-size: 20px 20px;
+  }
+  
+  .dark .notebook-grid {
+      background-image: radial-gradient(#404040 1px, transparent 1px);
+  }
+
+  .dotted-border { border: 2px dashed #000000; }
 }
